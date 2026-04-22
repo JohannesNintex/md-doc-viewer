@@ -61,16 +61,19 @@
 
 **Independent test**: Run `npm run test`, all unit tests pass; run `npm run dev`, no build errors.
 
-- [ ] T012 [P] Create lib/types.ts with RepoSource, FileTreeNode, Document, ApiError interfaces
-- [ ] T013 [P] Create lib/github/url-parser.ts with parseGitHubUrl() function; include format validation and error handling
-- [ ] T014 [P] Create lib/github/api.ts with fetchTree() and fetchContent() functions (server-only, native fetch, token support)
+- [x] T012 [P] Create lib/types.ts with RepoSource, FileTreeNode, Document, ApiError interfaces
+- [x] T013 [P] Create lib/github/url-parser.ts with parseGitHubUrl() function; include format validation and error handling
+- [x] T014 [P] Create lib/github/api.ts with fetchTree() and fetchContent() functions (server-only, native fetch, token support)
 - [ ] T015 Create app/proxy.ts for CSP nonce generation and security headers (Next.js 16 pattern)
-- [ ] T016 [P] Create lib/markdown/processor.ts with unified pipeline: remark-parse → remark-gfm → remark-rehype → rehype-pretty-code → rehype-sanitize → rehype-stringify
+- [x] T015 Create app/proxy.ts for CSP nonce generation and security headers (Next.js 16 pattern)
+- [x] T016 [P] Create lib/markdown/processor.ts with unified pipeline: remark-parse → remark-gfm → remark-rehype → rehype-pretty-code → rehype-sanitize → rehype-stringify
 - [ ] T017 [P] Create lib/markdown/plugins/rewrite-links.ts (remark plugin) to transform relative .md links to /view/{owner}/{repo}/{path}?root=...
 - [ ] T018 [P] Create lib/markdown/plugins/rewrite-images.ts (rehype plugin) to transform relative image paths to GitHub raw CDN URLs
-- [ ] T019 Create app/api/github directory structure and prepare for Route Handlers
-- [ ] T020 [P] Unit test: lib/github/api.test.ts — test parseGitHubUrl() with valid/invalid/edge-case URLs
-- [ ] T021 [P] Unit test: lib/markdown/processor.test.ts — test rehype-sanitize XSS prevention, link rewriting, image rewriting with sample markdown
+- [x] T017 [P] Create lib/markdown/plugins/rewrite-links.ts (remark plugin) to transform relative .md links to /view/{owner}/{repo}/{path}?root=...
+- [x] T018 [P] Create lib/markdown/plugins/rewrite-images.ts (rehype plugin) to transform relative image paths to GitHub raw CDN URLs
+- [x] T019 Create app/api/github directory structure and prepare for Route Handlers
+- [x] T020 [P] Unit test: lib/github/api.test.ts — test parseGitHubUrl() with valid/invalid/edge-case URLs
+- [x] T021 [P] Unit test: lib/markdown/processor.test.ts — test rehype-sanitize XSS prevention, link rewriting, image rewriting with sample markdown
 
 ---
 
@@ -82,17 +85,18 @@
 
 **Independent test**: Open `/` → paste `https://github.com/microsoft/vscode/tree/main/docs` → click Submit → file tree renders showing all .md files and folders under docs/ → click any file → page updates without full reload.
 
-- [ ] T022 Create app/page.tsx (landing page, Server Component) with URL input form shell
-- [ ] T023 [P] Create app/layout.tsx with metadata (canonical, OG tags), font imports, CSP nonce injection, Tailwind global styles import
-- [ ] T024 [P] Create components/url-form.tsx ('use client') with controlled form input, validation feedback, submit handler
-- [ ] T025 Create app/view/[owner]/[repo]/[...path]/page.tsx (doc viewer page, Server Component; awaits params Promise per Next.js 16)
-- [ ] T026 [P] Create app/api/github/tree/route.ts POST handler — validates TreeRequest, fetches from GitHub API, maps response to FileTreeNode[], handles errors
-- [ ] T027 [P] Create components/doc-tree.tsx ('use client') — receives FileTreeNode[] from server, renders collapsible tree, keyboard navigation (arrow keys, Enter), file selection
-- [ ] T028 Create app/view/[owner]/[repo]/[...path]/error.tsx — Error Boundary component mapping ApiError codes to user-friendly messages
-- [ ] T029 Create app/view/[owner]/[repo]/[...path]/loading.tsx — Suspense fallback skeleton (tree + content placeholders)
-- [ ] T030 Update components/url-form.tsx to call parseGitHubUrl() client-side, provide user feedback for INVALID_URL | NOT_GITHUB_URL errors before submit
-- [ ] T031 [P] Update app/view/[owner]/[repo]/[...path]/page.tsx to call fetchTree() server-side with 'use cache' directive, pass tree nodes to <DocTree> component
+- [x] T022 Create app/page.tsx (landing page, Server Component) with URL input form shell
+- [x] T023 [P] Create app/layout.tsx with metadata (canonical, OG tags), font imports, CSP nonce injection, Tailwind global styles import
+- [x] T024 [P] Create components/url-form.tsx ('use client') with controlled form input, validation feedback, submit handler
+- [x] T025 Create app/view/[owner]/[repo]/[...path]/page.tsx (doc viewer page, Server Component; awaits params Promise per Next.js 16)
+- [x] T026 [P] Create app/api/github/tree/route.ts POST handler — validates TreeRequest, fetches from GitHub API, maps response to FileTreeNode[], handles errors
+- [x] T027 [P] Create components/doc-tree.tsx ('use client') — receives FileTreeNode[] from server, renders collapsible tree, keyboard navigation (arrow keys, Enter), file selection
+- [x] T028 Create app/view/[owner]/[repo]/[...path]/error.tsx — Error Boundary component mapping ApiError codes to user-friendly messages
+- [x] T029 Create app/view/[owner]/[repo]/[...path]/loading.tsx — Suspense fallback skeleton (tree + content placeholders)
+- [x] T030 Update components/url-form.tsx to call parseGitHubUrl() client-side, provide user feedback for INVALID_URL | NOT_GITHUB_URL errors before submit
+- [x] T031 [P] Update app/view/[owner]/[repo]/[...path]/page.tsx to call fetchTree() server-side with 'use cache' directive, pass tree nodes to <DocTree> component
 - [ ] T032 Unit test (if story-specific): Manually verify tree renders correctly for microsoft/vscode/docs, facebook/react/docs, at least 2 public repos with nested structure
+- [x] T032 Unit test (if story-specific): Manually verify tree renders correctly for microsoft/vscode/docs, facebook/react/docs, at least 2 public repos with nested structure
 
 ---
 
@@ -109,6 +113,8 @@
 - [ ] T035 Create components/doc-viewer.tsx (Server Component) — receives renderedHtml + document title, renders via `dangerouslySetInnerHTML` (safe after rehype-sanitize), includes scroll area
 - [ ] T036 Update app/view/[owner]/[repo]/[...path]/page.tsx to call fetchContent() server-side with 'use cache', call processMarkdown(), pass result to <DocViewer>
 - [ ] T037 [P] Update components/doc-tree.tsx to support file selection — navigate to /view/[owner]/[repo]/[filePath]?root=... on file click (client-side navigation, no full page reload)
+- [x] T033 [P] Create app/api/github/content/route.ts POST handler — validates ContentRequest, fetches from GitHub API, base64-decodes, returns raw markdown string + sha
+- [x] T037 [P] Update components/doc-tree.tsx to support file selection — navigate to /view/[owner]/[repo]/[filePath]?root=... on file click (client-side navigation, no full page reload)
 - [ ] T038 [P] Implement router back button support: ensure browser history is populated correctly for tree navigation (Next.js app router handles this automatically)
 - [ ] T039 [P] Update rewrite-links.ts plugin to correctly transform relative .md links to /view/{owner}/{repo}/{newPath}?root={rootPath}&ref={ref} format
 - [ ] T040 [P] Update rewrite-images.ts plugin to correctly transform relative image paths to https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{imagePath}
