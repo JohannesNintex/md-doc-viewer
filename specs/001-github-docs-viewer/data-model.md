@@ -31,6 +31,7 @@ interface RepoSource {
 ```
 
 **Parsing rules**:
+
 - Input: `https://github.com/owner/repo/tree/branch/path/to/dir`
 - `owner` ← path segment 1
 - `repo` ← path segment 2
@@ -38,6 +39,7 @@ interface RepoSource {
 - `rootPath` ← remaining path segments joined, or `""` if none
 
 **Validation rules**:
+
 - Host MUST be exactly `github.com` — reject any other host.
 - `owner` and `repo` MUST match `^[a-zA-Z0-9_.-]+$`.
 - If the GitHub URL points to a file (contains a blob segment), the `rootPath` is set to the file's parent directory and the user is notified.
@@ -72,6 +74,7 @@ interface FileTreeNode {
 ```
 
 **Derivation**:
+
 - Sourced from the GitHub Git Trees API: `GET /repos/{owner}/{repo}/git/trees/{ref}?recursive=1`.
 - Only nodes with `path` prefixed by `rootPath` are included.
 - Only nodes with `type === 'blob'` and name ending in `.md` (case-insensitive) are included as `file` nodes.
@@ -79,6 +82,7 @@ interface FileTreeNode {
 - Truncated responses (`truncated: true`) trigger a 422-equivalent error: "Repository contains too many files. Ensure the root path points to a subdirectory."
 
 **Sort order**:
+
 - At each level: directories sorted alphabetically, then files sorted alphabetically.
 - Case-insensitive alpha sort.
 
@@ -110,6 +114,7 @@ interface Document {
 ```
 
 **Production rules**:
+
 - Raw markdown content is fetched from `GET /repos/{owner}/{repo}/contents/{path}?ref={ref}`.
 - GitHub returns content as base64-encoded string; decoded server-side before pipeline.
 - Rendering pipeline: `remark-parse → remark-gfm → rewrite-internal-links → remark-rehype → rehype-pretty-code → rewrite-image-urls → rehype-sanitize → rehype-stringify`.
@@ -125,15 +130,15 @@ Standardised error type returned from GitHub API utilities. Never exposed to the
 
 ```ts
 type ApiErrorCode =
-  | 'INVALID_URL'          // Input does not match github.com URL pattern
-  | 'NOT_GITHUB_URL'       // Host is not github.com
-  | 'NOT_FOUND'            // GitHub API 404
-  | 'ACCESS_DENIED'        // GitHub API 403 (no token or token lacks permission)
-  | 'RATE_LIMITED'         // GitHub API 403/429 with rate-limit headers
-  | 'NO_MARKDOWN_FILES'    // Tree fetch succeeded but zero .md files found
-  | 'TREE_TOO_LARGE'       // GitHub returned truncated: true
-  | 'NETWORK_ERROR'        // fetch() threw (DNS, TLS, timeout)
-  | 'UNEXPECTED';          // Any other non-200 response
+  | 'INVALID_URL' // Input does not match github.com URL pattern
+  | 'NOT_GITHUB_URL' // Host is not github.com
+  | 'NOT_FOUND' // GitHub API 404
+  | 'ACCESS_DENIED' // GitHub API 403 (no token or token lacks permission)
+  | 'RATE_LIMITED' // GitHub API 403/429 with rate-limit headers
+  | 'NO_MARKDOWN_FILES' // Tree fetch succeeded but zero .md files found
+  | 'TREE_TOO_LARGE' // GitHub returned truncated: true
+  | 'NETWORK_ERROR' // fetch() threw (DNS, TLS, timeout)
+  | 'UNEXPECTED'; // Any other non-200 response
 
 interface ApiError {
   code: ApiErrorCode;
@@ -178,10 +183,10 @@ interface ApiError {
 
 ## Cache Strategy
 
-| Data | Directive | Duration | Scope |
-|------|-----------|----------|-------|
-| File tree (`GitTreeResponse`) | `'use cache'` + `cacheLife('minutes')` | 5 min | Per `owner/repo/ref` |
-| File content (`GitContentResponse`) | `'use cache'` + `cacheLife('minutes')` | 5 min | Per `owner/repo/path/ref` |
-| Rendered HTML (`Document.renderedHtml`) | Derived from cached content | Same as content | Per `owner/repo/path/ref` |
+| Data                                    | Directive                              | Duration        | Scope                     |
+| --------------------------------------- | -------------------------------------- | --------------- | ------------------------- |
+| File tree (`GitTreeResponse`)           | `'use cache'` + `cacheLife('minutes')` | 5 min           | Per `owner/repo/ref`      |
+| File content (`GitContentResponse`)     | `'use cache'` + `cacheLife('minutes')` | 5 min           | Per `owner/repo/path/ref` |
+| Rendered HTML (`Document.renderedHtml`) | Derived from cached content            | Same as content | Per `owner/repo/path/ref` |
 
 User-supplied PAT requests bypass the shared cache and are not cached (PAT is per-user runtime state).

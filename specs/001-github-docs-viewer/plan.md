@@ -21,24 +21,24 @@ Build a publicly accessible Next.js 16 web application that accepts a GitHub dir
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-checked after Phase 1 design — all gates pass.*
+_GATE: Must pass before Phase 0 research. Re-checked after Phase 1 design — all gates pass._
 
-| Principle | Gate | Status |
-|-----------|------|--------|
-| I. Security-First | GitHub API tokens never in client code | ✅ All API calls via Server Components or Route Handlers; user PAT via `X-GitHub-Token` header to Route Handler only |
-| I. Security-First | Markdown sanitized against XSS | ✅ rehype-sanitize with strict allowlist; applied before rehype-stringify |
-| I. Security-First | CSP headers configured | ✅ proxy.ts with nonce-based CSP; no `unsafe-inline` |
-| I. Security-First | API calls server-side only | ✅ lib/github/api.ts runs on server; Route Handlers proxy PAT requests |
-| II. Performance | RSC-first; minimal client JS | ✅ Tree data passed from Server Component to Client Component; document content renders in Server Component |
-| II. Performance | Markdown parsed server-side | ✅ remark/rehype pipeline in lib/markdown/processor.ts — never shipped to browser |
-| II. Performance | ISR/caching on API responses | ✅ `use cache` + `cacheLife('minutes')` on fetch functions |
-| III. Clean Code | TypeScript strict mode | ✅ tsconfig already has strict; `any` prohibition enforced |
-| III. Clean Code | No speculative abstractions | ✅ No helper exists unless used 3+ times |
-| III. Clean Code | YAGNI — no unused dependencies | ✅ Octokit rejected; native fetch chosen; only required packages added |
-| IV. Web Standards | Semantic HTML + ARIA | ✅ shadcn/ui components are accessible by default; tree uses `role="tree"` / `role="treeitem"` |
-| IV. Web Standards | Keyboard navigation | ✅ Required by FR-014; shadcn/ui keyboard-navigable by default |
-| IV. Web Standards | Canonical + OG meta tags | ✅ Configured in layout.tsx and page.tsx metadata exports |
-| V. Testing | Tests only for critical paths | ✅ Vitest unit tests: markdown pipeline (sanitization, link rewriting) + GitHub fetch utils (error codes, token handling) |
+| Principle         | Gate                                   | Status                                                                                                                    |
+| ----------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| I. Security-First | GitHub API tokens never in client code | ✅ All API calls via Server Components or Route Handlers; user PAT via `X-GitHub-Token` header to Route Handler only      |
+| I. Security-First | Markdown sanitized against XSS         | ✅ rehype-sanitize with strict allowlist; applied before rehype-stringify                                                 |
+| I. Security-First | CSP headers configured                 | ✅ proxy.ts with nonce-based CSP; no `unsafe-inline`                                                                      |
+| I. Security-First | API calls server-side only             | ✅ lib/github/api.ts runs on server; Route Handlers proxy PAT requests                                                    |
+| II. Performance   | RSC-first; minimal client JS           | ✅ Tree data passed from Server Component to Client Component; document content renders in Server Component               |
+| II. Performance   | Markdown parsed server-side            | ✅ remark/rehype pipeline in lib/markdown/processor.ts — never shipped to browser                                         |
+| II. Performance   | ISR/caching on API responses           | ✅ `use cache` + `cacheLife('minutes')` on fetch functions                                                                |
+| III. Clean Code   | TypeScript strict mode                 | ✅ tsconfig already has strict; `any` prohibition enforced                                                                |
+| III. Clean Code   | No speculative abstractions            | ✅ No helper exists unless used 3+ times                                                                                  |
+| III. Clean Code   | YAGNI — no unused dependencies         | ✅ Octokit rejected; native fetch chosen; only required packages added                                                    |
+| IV. Web Standards | Semantic HTML + ARIA                   | ✅ shadcn/ui components are accessible by default; tree uses `role="tree"` / `role="treeitem"`                            |
+| IV. Web Standards | Keyboard navigation                    | ✅ Required by FR-014; shadcn/ui keyboard-navigable by default                                                            |
+| IV. Web Standards | Canonical + OG meta tags               | ✅ Configured in layout.tsx and page.tsx metadata exports                                                                 |
+| V. Testing        | Tests only for critical paths          | ✅ Vitest unit tests: markdown pipeline (sanitization, link rewriting) + GitHub fetch utils (error codes, token handling) |
 
 ## Project Structure
 
@@ -120,6 +120,7 @@ User enters URL
 ```
 
 For private repositories (PAT flow):
+
 ```
 User enters private repo URL → ACCESS_DENIED error
   → pat-dialog.tsx shown (client) → user enters PAT
@@ -133,6 +134,7 @@ User enters private repo URL → ACCESS_DENIED error
 ### Caching Strategy
 
 `'use cache'` directive (requires `cacheComponents: true` in next.config.ts) applied to:
+
 - `fetchTree(owner, repo, rootPath, ref)` — cached per unique arg combination, 5 min
 - `fetchContent(owner, repo, path, ref)` — cached per unique arg combination, 5 min
 
@@ -140,12 +142,12 @@ PAT-authenticated Route Handler responses are NOT cached (per-user runtime state
 
 ### URL Design
 
-| Route | Example |
-|-------|---------|
-| `/` | Landing page |
-| `/view/microsoft/vscode/docs/api/overview.md?root=docs` | Doc viewer |
-| `/view/facebook/react/README.md?root=` | Repo root README |
-| `/view/org/repo/docs/guide.md?root=docs&ref=v2.1` | Non-default branch |
+| Route                                                   | Example            |
+| ------------------------------------------------------- | ------------------ |
+| `/`                                                     | Landing page       |
+| `/view/microsoft/vscode/docs/api/overview.md?root=docs` | Doc viewer         |
+| `/view/facebook/react/README.md?root=`                  | Repo root README   |
+| `/view/org/repo/docs/guide.md?root=docs&ref=v2.1`       | Non-default branch |
 
 ### Instant Navigation
 

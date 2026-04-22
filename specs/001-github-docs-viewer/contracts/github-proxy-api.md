@@ -14,10 +14,10 @@ Fetches the raw content of a single file from the GitHub Contents API.
 ```ts
 // Content-Type: application/json
 interface ContentRequest {
-  owner: string;    // Repository owner. e.g. "microsoft"
-  repo: string;     // Repository name. e.g. "vscode"
-  path: string;     // File path relative to repo root. e.g. "docs/api/index.md"
-  ref?: string;     // Branch, tag, or commit SHA. Omit for default branch.
+  owner: string; // Repository owner. e.g. "microsoft"
+  repo: string; // Repository name. e.g. "vscode"
+  path: string; // File path relative to repo root. e.g. "docs/api/index.md"
+  ref?: string; // Branch, tag, or commit SHA. Omit for default branch.
 }
 ```
 
@@ -29,29 +29,35 @@ interface ContentRequest {
 ### Response
 
 **200 OK**
+
 ```ts
 interface ContentResponse {
-  content: string;  // Raw markdown text (already base64-decoded server-side)
-  sha: string;      // Git blob SHA for cache keying
-  path: string;     // Echoed back for validation
+  content: string; // Raw markdown text (already base64-decoded server-side)
+  sha: string; // Git blob SHA for cache keying
+  path: string; // Echoed back for validation
 }
 ```
 
 **Error responses**
 
-| Status | Body `error` | When |
-|--------|--------------|------|
-| `400` | `INVALID_INPUT` | Missing required fields or `owner`/`repo` fail format validation |
-| `403` | `ACCESS_DENIED` | GitHub returned 403; no token or token lacks permission |
-| `404` | `NOT_FOUND` | File does not exist at given path/ref |
-| `429` | `RATE_LIMITED` | GitHub rate limit exceeded; includes `retryAfter` (Unix timestamp) |
-| `500` | `UNEXPECTED` | Any other failure |
+| Status | Body `error`    | When                                                               |
+| ------ | --------------- | ------------------------------------------------------------------ |
+| `400`  | `INVALID_INPUT` | Missing required fields or `owner`/`repo` fail format validation   |
+| `403`  | `ACCESS_DENIED` | GitHub returned 403; no token or token lacks permission            |
+| `404`  | `NOT_FOUND`     | File does not exist at given path/ref                              |
+| `429`  | `RATE_LIMITED`  | GitHub rate limit exceeded; includes `retryAfter` (Unix timestamp) |
+| `500`  | `UNEXPECTED`    | Any other failure                                                  |
 
 ```ts
 interface ErrorResponse {
-  error: 'INVALID_INPUT' | 'ACCESS_DENIED' | 'NOT_FOUND' | 'RATE_LIMITED' | 'UNEXPECTED';
-  message: string;         // Safe to display to user
-  retryAfter?: number;     // Unix timestamp; only present for RATE_LIMITED
+  error:
+    | 'INVALID_INPUT'
+    | 'ACCESS_DENIED'
+    | 'NOT_FOUND'
+    | 'RATE_LIMITED'
+    | 'UNEXPECTED';
+  message: string; // Safe to display to user
+  retryAfter?: number; // Unix timestamp; only present for RATE_LIMITED
 }
 ```
 
@@ -78,7 +84,7 @@ Fetches the recursive file tree for a repository directory.
 interface TreeRequest {
   owner: string;
   repo: string;
-  rootPath: string;   // Directory path to scope the tree to. "" = repository root.
+  rootPath: string; // Directory path to scope the tree to. "" = repository root.
   ref?: string;
 }
 ```
@@ -88,20 +94,21 @@ interface TreeRequest {
 ### Response
 
 **200 OK**
+
 ```ts
 interface TreeResponse {
-  nodes: FileTreeNode[];   // Full tree rooted at rootPath. See data-model.md for FileTreeNode.
-  ref: string;             // The resolved ref used (default branch name if ref was null)
-  truncated: boolean;      // true if GitHub truncated the response (>100k objects)
+  nodes: FileTreeNode[]; // Full tree rooted at rootPath. See data-model.md for FileTreeNode.
+  ref: string; // The resolved ref used (default branch name if ref was null)
+  truncated: boolean; // true if GitHub truncated the response (>100k objects)
 }
 ```
 
 **Error responses**: Same error shape as ContentResponse above, plus:
 
-| Status | Body `error` | When |
-|--------|--------------|------|
-| `422` | `TREE_TOO_LARGE` | GitHub returned `truncated: true` |
-| `404` | `NO_MARKDOWN_FILES` | Tree fetched successfully but contains zero `.md` files |
+| Status | Body `error`        | When                                                    |
+| ------ | ------------------- | ------------------------------------------------------- |
+| `422`  | `TREE_TOO_LARGE`    | GitHub returned `truncated: true`                       |
+| `404`  | `NO_MARKDOWN_FILES` | Tree fetched successfully but contains zero `.md` files |
 
 ---
 
@@ -109,19 +116,20 @@ interface TreeResponse {
 
 These are the URL patterns the client produces and consumes. Not an HTTP API — included here as the public interface of the application.
 
-| Pattern | Description |
-|---------|-------------|
-| `/` | Landing page — URL input form |
+| Pattern                          | Description                                                         |
+| -------------------------------- | ------------------------------------------------------------------- |
+| `/`                              | Landing page — URL input form                                       |
 | `/view/[owner]/[repo]/[...path]` | Document viewer. `path` is the full file path from repository root. |
 
 **Query parameters on `/view/...`**:
 
-| Param | Required | Description |
-|-------|----------|-------------|
-| `root` | Yes | The `rootPath` the user originally entered. Used to scope the sidebar tree. |
-| `ref` | No | Branch/tag/SHA. Absent = default branch. |
+| Param  | Required | Description                                                                 |
+| ------ | -------- | --------------------------------------------------------------------------- |
+| `root` | Yes      | The `rootPath` the user originally entered. Used to scope the sidebar tree. |
+| `ref`  | No       | Branch/tag/SHA. Absent = default branch.                                    |
 
 **Examples**:
+
 ```
 /view/microsoft/vscode/docs/api/index.md?root=docs
 /view/facebook/react/README.md?root=

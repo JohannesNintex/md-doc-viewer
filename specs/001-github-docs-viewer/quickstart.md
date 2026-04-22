@@ -6,11 +6,11 @@
 
 ## Prerequisites
 
-| Requirement | Version |
-|-------------|---------|
-| Node.js | 20 LTS or later |
-| npm | 10+ |
-| Git | any recent version |
+| Requirement | Version            |
+| ----------- | ------------------ |
+| Node.js     | 20 LTS or later    |
+| npm         | 10+                |
+| Git         | any recent version |
 
 ---
 
@@ -31,6 +31,7 @@ cp .env.example .env.local
 ```
 
 **.env.example** contains:
+
 ```env
 # Optional: GitHub Personal Access Token for accessing private repositories at deploy time.
 # If set, this token is used for all GitHub API requests (tenant/internal deployment mode).
@@ -65,10 +66,12 @@ npm test
 ```
 
 Runs the Vitest unit test suite. Tests cover:
+
 - `lib/github/api.test.ts` — URL parsing, error handling, tree filtering
 - `lib/markdown/processor.test.ts` — XSS sanitization, link rewriting, image URL rewriting
 
 Watch mode:
+
 ```bash
 npm run test:watch
 ```
@@ -124,12 +127,15 @@ Components are added to `components/ui/` and are owned by the project (not node_
 The application is a standard Next.js app and deploys to any platform that supports Node.js 20+.
 
 **Vercel** (recommended):
+
 ```bash
 vercel deploy
 ```
+
 Set `GITHUB_TOKEN` in the Vercel project environment variables if deploying as a private/internal tool.
 
 **Self-hosted**:
+
 ```bash
 npm run build
 node .next/standalone/server.js
@@ -141,9 +147,9 @@ Set `GITHUB_TOKEN` via your process manager / container environment.
 
 ## 10. Troubleshooting
 
-| Symptom | Likely cause | Fix |
-|---------|-------------|-----|
-| "Access denied" error on a public repo | GitHub rate limit reached | Wait for reset time shown in the error, or add `GITHUB_TOKEN` to increase limit |
-| Images not loading in docs | Image URLs are relative and repo ref is ambiguous | Ensure the GitHub URL includes the branch, e.g. `.../tree/main/docs` |
-| Tree shows no files | Root path does not contain any `.md` files | Try pointing to a parent directory |
-| `TREE_TOO_LARGE` error | Repository has >100k git objects | Point the URL to a subdirectory instead of the repository root |
+| Symptom                                | Likely cause                                      | Fix                                                                             |
+| -------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| "Access denied" error on a public repo | GitHub rate limit reached                         | Wait for reset time shown in the error, or add `GITHUB_TOKEN` to increase limit |
+| Images not loading in docs             | Image URLs are relative and repo ref is ambiguous | Ensure the GitHub URL includes the branch, e.g. `.../tree/main/docs`            |
+| Tree shows no files                    | Root path does not contain any `.md` files        | Try pointing to a parent directory                                              |
+| `TREE_TOO_LARGE` error                 | Repository has >100k git objects                  | Point the URL to a subdirectory instead of the repository root                  |

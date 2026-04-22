@@ -7,7 +7,7 @@
 
 ---
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 — Enter a GitHub URL and Explore the Document Tree (Priority: P1)
 
@@ -25,7 +25,7 @@ A visitor arrives at the application and is presented with a single input field.
 4. **Given** the home page is open, **When** a user enters a valid GitHub directory URL for a repository that does not exist or is inaccessible (e.g., a private repo) and no token is available, **Then** the application displays a clear error distinguishing "not found" from "access denied", and offers the user the option to supply a Personal Access Token (PAT) to retry.
 5. **Given** a server-side token has been configured at deploy time, **When** a user enters a private repository URL, **Then** the application uses the server-side token transparently — no token prompt is shown to the user.
 6. **Given** a user has supplied a PAT via the UI, **When** the token is used to access the repository, **Then** the token is held only for the duration of the browser session and is never persisted to local storage, cookies, or sent to any third party other than the GitHub API.
-5. **Given** the file tree has been rendered, **When** the user bookmarks or shares the page URL, **Then** loading that URL in a new browser tab restores the same file tree view without requiring the user to re-enter the GitHub URL.
+7. **Given** the file tree has been rendered, **When** the user bookmarks or shares the page URL, **Then** loading that URL in a new browser tab restores the same file tree view without requiring the user to re-enter the GitHub URL.
 
 ---
 
@@ -76,7 +76,7 @@ A user whose repository has nested subdirectories (e.g., `docs/api/`, `docs/guid
 
 ---
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -105,7 +105,7 @@ A user whose repository has nested subdirectories (e.g., `docs/api/`, `docs/guid
 
 ---
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
