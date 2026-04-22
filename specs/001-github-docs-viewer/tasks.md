@@ -41,17 +41,17 @@
 
 **Independent test**: Run `npm run dev`, navigate to `http://localhost:3000`, see landing page shell render without errors.
 
-- [ ] T001 Create app directory structure per plan.md (app/, lib/, components/)
-- [ ] T002 Initialize TypeScript 5.x with strict mode enabled (tsconfig.json)
-- [ ] T003 [P] Install core dependencies: Next.js 16.2.4, React 19, Tailwind CSS 4
-- [ ] T004 [P] Install markdown pipeline dependencies: unified, remark-parse, remark-gfm, remark-rehype, rehype-pretty-code, rehype-sanitize, rehype-stringify
-- [ ] T005 [P] Install UI framework: shadcn/ui components, Tailwind v4 CSS
-- [ ] T006 [P] Install testing framework: Vitest, @vitest/coverage-v8
-- [ ] T007 Configure Next.js 16 next.config.ts with cacheComponents: true
-- [ ] T008 Configure Vitest vitest.config.ts with environment: 'node'
-- [ ] T009 Configure Tailwind v4 in app/globals.css (no tailwind.config.ts needed)
-- [ ] T010 Initialize shadcn/ui components structure via npx shadcn@latest init
-- [ ] T011 Create .env.example documenting GITHUB*TOKEN and NEXT_PUBLIC*\* variables
+- [x] T001 Create app directory structure per plan.md (app/, lib/, components/)
+- [x] T002 Initialize TypeScript 5.x with strict mode enabled (tsconfig.json)
+- [x] T003 [P] Install core dependencies: Next.js 16.2.4, React 19, Tailwind CSS 4
+- [x] T004 [P] Install markdown pipeline dependencies: unified, remark-parse, remark-gfm, remark-rehype, rehype-pretty-code, rehype-sanitize, rehype-stringify
+- [x] T005 [P] Install UI framework: shadcn/ui components, Tailwind v4 CSS
+- [x] T006 [P] Install testing framework: Vitest, @vitest/coverage-v8
+- [x] T007 Configure Next.js 16 next.config.ts with cacheComponents: true
+- [x] T008 Configure Vitest vitest.config.ts with environment: 'node'
+- [x] T009 Configure Tailwind v4 in app/globals.css (no tailwind.config.ts needed)
+- [x] T010 Initialize shadcn/ui components structure via npx shadcn@latest init
+- [x] T011 Create .env.example documenting GITHUB*TOKEN and NEXT_PUBLIC*\* variables
 
 ---
 
