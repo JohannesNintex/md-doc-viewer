@@ -6,6 +6,8 @@ export interface RepoSource {
   repo: string;
   ref: string | null;
   rootPath: string; // '' means repo root
+  /** If the original URL pointed to a file (blob), this is the file path relative to repo root. */
+  filePath?: string | null;
 }
 
 export interface FileTreeNode {

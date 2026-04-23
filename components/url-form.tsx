@@ -14,18 +14,33 @@ export default function UrlForm() {
       const owner = parsed.owner;
       const repo = parsed.repo;
       const root = parsed.rootPath || '';
+      // If URL pointed to a file (blob), navigate directly to that file path
+      if (parsed.filePath) {
+        const pathSegments = parsed.filePath
+          .split('/')
+          .map(encodeURIComponent)
+          .join('/');
+        const refQuery = parsed.ref
+          ? `&ref=${encodeURIComponent(parsed.ref)}`
+          : '';
+        const rootQuery = root ? `?root=${encodeURIComponent(root)}` : '?root=';
+        router.push(
+          `/view/${owner}/${repo}/${pathSegments}${rootQuery}${refQuery}`,
+        );
+        return;
+      }
       // navigate to viewer root (no specific file selected)
       router.push(`/view/${owner}/${repo}/?root=${encodeURIComponent(root)}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       const msg =
-        err?.message ||
+        (err instanceof Error && err.message) ||
         'Please enter a valid GitHub URL (https://github.com/owner/repo/tree/branch/path)';
       alert(msg);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2">
+    <form onSubmit={handleSubmit} className="flex gap-2 items-center">
       <input
         aria-label="GitHub URL"
         value={value}

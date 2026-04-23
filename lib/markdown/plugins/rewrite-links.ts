@@ -1,4 +1,5 @@
 import { visit } from 'unist-util-visit';
+import type { Node } from 'unist';
 
 interface Options {
   owner: string;
@@ -7,9 +8,14 @@ interface Options {
   ref?: string | null;
 }
 
+interface MdastLink extends Node {
+  type: 'link';
+  url: string;
+}
+
 export default function rewriteLinks(options: Options) {
-  return (tree: any) => {
-    visit(tree, 'link', (node: any) => {
+  return (tree: Node) => {
+    visit(tree, 'link', (node: MdastLink) => {
       const url: string = node.url || '';
       if (!url) return;
       if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) return; // absolute

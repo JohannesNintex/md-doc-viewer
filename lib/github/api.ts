@@ -1,4 +1,5 @@
 import { FileTreeNode, ApiErrorException } from "../types";
+import { cacheLife } from "next/cache";
 
 type GitTreeObject = { path: string; mode: string; type: "blob" | "tree"; sha: string; size?: number; url?: string };
 
@@ -6,6 +7,14 @@ async function ghFetch(path: string, token?: string) {
   const headers: Record<string, string> = { Accept: "application/vnd.github+json" };
   if (token) headers["Authorization"] = `Bearer ${token}`;
   const res = await fetch(`https://api.github.com${path}`, { headers });
+  // Detect rate limiting and surface a structured error for callers
+  const remaining = res.headers && typeof res.headers.get === 'function' ? res.headers.get('x-ratelimit-remaining') : null;
+  if (res.status === 429 || (res.status === 403 && remaining === '0')) {
+    const reset = res.headers && typeof res.headers.get === 'function' ? res.headers.get('x-ratelimit-reset') : null;
+    const resetAt = reset ? parseInt(reset, 10) : undefined;
+    throw new ApiErrorException('RATE_LIMITED', 'GitHub API rate limit exceeded', res.status, resetAt);
+  }
+
   return res;
 }
 
@@ -21,6 +30,10 @@ async function resolveRef(owner: string, repo: string, ref?: string | null, toke
 }
 
 export async function fetchTree(owner: string, repo: string, rootPath = "", ref?: string | null, token?: string) {
+  "use cache";
+  // Cache GitHub tree responses for a short period (shared cache).
+  // Guarded so unit tests (running outside Next.js cacheComponents runtime) don't fail.
+  try { cacheLife("minutes"); } catch {}
   const resolvedRef = await resolveRef(owner, repo, ref, token);
   const res = await ghFetch(`/repos/${owner}/${repo}/git/trees/${encodeURIComponent(resolvedRef)}?recursive=1`, token);
   if (!res.ok) {
@@ -57,14 +70,12 @@ export async function fetchTree(owner: string, repo: string, rootPath = "", ref?
     if (normalizedRoot && !p.startsWith(normalizedRoot + "/") && p !== normalizedRoot) continue;
     const rel = normalizedRoot ? p.replace(normalizedRoot + "/", "") : p;
     const parts = rel.split("/");
-    // Build directory chain
+    // Build directory chain (ensure each ancestor directory node exists in the map)
     let acc = normalizedRoot;
     for (let i = 0; i < parts.length - 1; i++) {
       const segment = parts[i];
       acc = acc ? acc + "/" + segment : segment;
-      const dirNode = ensureDir(acc);
-      const parentPath = acc.split("/").slice(0, -1).join(".");
-      // parent handling via map only
+      ensureDir(acc);
     }
     // file node
     const filePath = p;
@@ -103,6 +114,10 @@ export async function fetchTree(owner: string, repo: string, rootPath = "", ref?
 }
 
 export async function fetchContent(owner: string, repo: string, path: string, ref?: string | null, token?: string) {
+  "use cache";
+  // Cache GitHub file content responses for a short period (shared cache).
+  // Guarded so unit tests (running outside Next.js cacheComponents runtime) don't fail.
+  try { cacheLife("minutes"); } catch {}
   const resolvedRef = await resolveRef(owner, repo, ref, token);
   const res = await ghFetch(`/repos/${owner}/${repo}/contents/${encodeURIComponent(path)}?ref=${encodeURIComponent(resolvedRef)}`, token);
   if (!res.ok) {

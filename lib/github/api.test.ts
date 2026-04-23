@@ -8,7 +8,7 @@ describe('fetchContent', () => {
       json: async () => ({ content: Buffer.from('# Hello').toString('base64'), sha: 'abc123' }),
     };
     const originalFetch = globalThis.fetch;
-    // @ts-ignore
+    // @ts-expect-error - assigning a partial fetch mock for the test
     globalThis.fetch = vi.fn(async () => fake);
     const res = await fetchContent('owner', 'repo', 'README.md', 'main');
     expect(res.content).toBe('# Hello');

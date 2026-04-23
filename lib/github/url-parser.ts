@@ -24,6 +24,7 @@ export function parseGitHubUrl(rawUrl: string): RepoSource {
     // Patterns: /owner/repo/tree/{ref}/{path...}
     let ref: string | null = null;
     let rootPath = "";
+    let filePath: string | null = null;
 
     if (parts.length >= 3) {
       const segment = parts[2];
@@ -32,9 +33,9 @@ export function parseGitHubUrl(rawUrl: string): RepoSource {
           ref = parts[3];
           const rest = parts.slice(4);
           rootPath = rest.join("/");
-          // If blob (file) was provided, rootPath is parent dir
+          // If blob (file) was provided, capture the file path and set rootPath to parent dir
           if (segment === "blob") {
-            // parent directory
+            filePath = rootPath; // full file path relative to repo root
             const fileParts = rootPath.split("/");
             fileParts.pop();
             rootPath = fileParts.join("/");
@@ -58,6 +59,7 @@ export function parseGitHubUrl(rawUrl: string): RepoSource {
       repo,
       ref,
       rootPath,
+      filePath,
     };
   } catch (err) {
     if (err instanceof ApiErrorException) throw err;
