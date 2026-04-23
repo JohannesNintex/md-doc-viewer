@@ -36,7 +36,7 @@ export default function DocViewClient({
     () => initialError?.code === 'ACCESS_DENIED',
   );
   const [tree, setTree] = useState<TreeResponse>({ nodes: [] });
-  const [rendered, setRendered] = useState('<div />');
+  const [markdown, setMarkdown] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(
     initialError?.message || null,
@@ -119,14 +119,8 @@ export default function DocViewClient({
           }
           throw new Error(body?.error || 'Failed to fetch content');
         }
-        const contentBody: { content?: string; renderedHtml?: string } =
-          await contentRes.json();
-        // If server returned processed HTML, use it; otherwise fall back to escaped markdown
-        if (contentBody?.renderedHtml) {
-          setRendered(contentBody.renderedHtml);
-        } else {
-          setRendered(`<pre>${escapeHtml(contentBody.content || '')}</pre>`);
-        }
+        const contentBody: { content?: string } = await contentRes.json();
+        setMarkdown(contentBody.content || '');
       }
 
       setLoading(false);
@@ -134,15 +128,6 @@ export default function DocViewClient({
       setError(err instanceof Error ? err.message : String(err));
       setLoading(false);
     }
-  }
-
-  function escapeHtml(s: string) {
-    return s
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
   }
 
   return (
@@ -173,7 +158,15 @@ export default function DocViewClient({
           {loading ? (
             <div>Loading...</div>
           ) : (
-            <DocViewer renderedHtml={rendered} />
+            <DocViewer
+              markdown={markdown}
+              owner={owner}
+              repo={repo}
+              rootPath={root}
+              refProp={refProp}
+              filePath={selectedPath || null}
+              title={selectedPath || null}
+            />
           )}
         </main>
       </div>

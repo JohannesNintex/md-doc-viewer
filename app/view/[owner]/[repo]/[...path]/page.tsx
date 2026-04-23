@@ -2,7 +2,6 @@ import DocTree from '@/components/doc-tree';
 import UrlForm from '@/components/url-form';
 import DocViewer from '@/components/doc-viewer';
 import { fetchTree, fetchContent } from '@/lib/github/api';
-import { processMarkdown } from '@/lib/markdown/processor';
 import DocViewClient from '@/components/doc-view-client';
 import { ApiErrorException, type FileTreeNode } from '@/lib/types';
 
@@ -18,7 +17,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   const ref = sp?.ref || null;
   let tree: { nodes: FileTreeNode[] } = { nodes: [] };
   let initialFilePath: string | null = null;
-  let rendered = '<div />';
+  let markdown = '';
   let serverError: { code?: string; message?: string } | null = null;
 
   try {
@@ -40,12 +39,7 @@ export default async function Page({ params, searchParams }: PageProps) {
         ref,
         process.env.GITHUB_TOKEN,
       );
-      rendered = await processMarkdown(content.content, {
-        owner,
-        repo,
-        rootPath: root,
-        ref,
-      });
+      markdown = content.content;
     }
   } catch (err: unknown) {
     if (err instanceof ApiErrorException) {
@@ -85,7 +79,12 @@ export default async function Page({ params, searchParams }: PageProps) {
       </aside>
       <main className="flex-1 p-6 overflow-auto">
         <DocViewer
-          renderedHtml={rendered}
+          markdown={markdown}
+          owner={owner}
+          repo={repo}
+          rootPath={root}
+          refProp={ref}
+          filePath={initialFilePath}
           title={initialFilePath ? initialFilePath.split('/').pop() : undefined}
         />
       </main>

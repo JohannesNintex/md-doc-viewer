@@ -1,7 +1,6 @@
 import { fetchContent } from '../../../../lib/github/api';
 import { NextResponse } from 'next/server';
 import { ApiErrorException } from '../../../../lib/types';
-import { processMarkdown } from '../../../../lib/markdown/processor';
 
 export async function POST(req: Request) {
   try {
@@ -14,13 +13,7 @@ export async function POST(req: Request) {
     }
     const token = req.headers.get('x-github-token') || process.env.GITHUB_TOKEN;
     const result = await fetchContent(owner, repo, path, ref, token || undefined);
-    // Attempt to process markdown server-side to return rendered HTML for client fallback
-    try {
-      const rendered = await processMarkdown(result.content, { owner, repo, rootPath: '', ref });
-      return NextResponse.json({ ...result, renderedHtml: rendered });
-    } catch {
-      return NextResponse.json(result);
-    }
+    return NextResponse.json(result);
   } catch (err: unknown) {
     if (err instanceof ApiErrorException) {
       const body = { error: err.message, code: err.code, rateLimitResetAt: err.rateLimitResetAt };
