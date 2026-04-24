@@ -20,6 +20,9 @@
 # production
 /build
 
+# distribution
+dist/
+
 # misc
 .DS_Store
 *.pem

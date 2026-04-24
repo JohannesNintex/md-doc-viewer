@@ -1,0 +1,23 @@
+{
+  "name": "GitHub Docs Viewer",
+  "short_name": "Docs Viewer",
+  "description": "Browse GitHub repositories' markdown documentation in a clean, navigable reader.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.ico",
+      "type": "image/x-icon",
+      "sizes": "32x32"
+    }
+  ]
+}

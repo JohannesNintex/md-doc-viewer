@@ -95,6 +95,7 @@ Tests MUST exist only for critical paths. Test coverage for its own sake is proh
 This section defines the mandatory and prohibited technology choices for this project.
 
 **Mandatory**:
+
 - Framework: Next.js (App Router) with TypeScript in strict mode.
 - Styling: Tailwind CSS only. No CSS-in-JS runtime libraries (e.g., styled-components,
   Emotion). Global styles are limited to `app/globals.css`.
@@ -106,6 +107,7 @@ This section defines the mandatory and prohibited technology choices for this pr
   permitted on main branch.
 
 **Prohibited**:
+
 - Client-side markdown parsers (e.g., `marked` shipped to the browser).
 - CSS frameworks other than Tailwind (Bootstrap, Material UI full bundle, etc.).
 - `any` TypeScript type without a justification comment.
